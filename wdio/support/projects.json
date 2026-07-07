@@ -1,0 +1,64 @@
+{
+  "projects": [
+    {
+      "squad": "QA",
+      "key": "QA",
+      "folderId": {
+        "e2e": 7165181,
+        "api": 7165180
+      },
+      "tcStatus": {
+        "automated": 5341952,
+        "failed": 5341953
+      }
+    },
+    {
+      "squad": "repeat-order",
+      "key": "BR",
+      "folderId": {
+        "e2e": 12963766,
+        "api": 9611977
+      },
+      "tcStatus": {
+        "automated": 5074476,
+        "failed": 5074477
+      }
+    },
+    {
+      "squad": "agency-agenttools",
+      "key": "BAE",
+      "folderId": {
+        "e2e": 20516645,
+        "api": 20168350
+      },
+      "tcStatus": {
+        "automated": 8536655,
+        "failed": 8536656
+      }
+    },
+    {
+      "squad": "agency-square",
+      "key": "BA",
+      "folderId": {
+        "e2e": 13005612,
+        "api": 12964532
+      },
+      "tcStatus": {
+        "automated": 3061916,
+        "failed": 4746450
+      }
+    },
+    {
+      "squad": "digital-customer",
+      "key": "DM",
+      "folderId": {
+        "testCycle": 21325774,
+        "e2e": 21228415
+      },
+      "tcStatus": {
+        "automated": 9076348,
+        "failed": 9076349
+      }
+    }
+  ]
+}

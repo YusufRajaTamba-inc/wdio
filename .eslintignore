@@ -1,0 +1,4 @@
+node_modules/
+wdio.conf.js
+package.json
+package-lock.json

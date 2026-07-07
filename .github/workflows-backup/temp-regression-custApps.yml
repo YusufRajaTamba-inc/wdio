@@ -1,0 +1,112 @@
+name: Regression Multiple Device CA
+
+on:
+  workflow_dispatch:
+    inputs:
+      android_app_id:
+        description: 'Please specify the ANDROID app id from Lambdatest.'
+        required: true
+        default: ''
+      ios_app_id:
+        description: 'Please specify the IOS app id from Lambdatest.'
+        required: true
+        default: ''
+      type:
+        description: 'Execution type'
+        type: choice
+        required: true
+        default: 'all'
+        options:
+          - all
+          - android
+          - ios
+      environment:
+        description: 'Please specify the environment SIT or UAT'
+        type: choice
+        required: true
+        default: 'SIT'
+        options:
+          - SIT
+          - UAT
+
+jobs:
+  run_ios:
+    if: inputs.type != 'android'
+    continue-on-error: true
+    concurrency:
+      group: lambda_run
+      cancel-in-progress: false
+    runs-on: ubuntu-22-4core
+    strategy:
+      max-parallel: 1
+      matrix:
+        include:
+          - device_type: ios
+            platform_version: 15
+          - device_type: ios
+            platform_version: 16
+          - device_type: ios
+            platform_version: 17
+    name: Run e2e test for digital-customer squad ${{ matrix.device_type }} ${{ matrix.platform_version }}
+    environment: ${{ inputs.environment }}
+    steps:
+      - name: Set up NodeJS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Dependencies
+        run: npm i
+      - name: Set runner timezone to GMT+7
+        uses: szenius/set-timezone@v1.2
+        with:
+          timezoneLinux: 'Asia/Jakarta'
+      - name: Set up wdio.env.json from secret
+        run: echo '${{ secrets.WDIO_ENV }}' > wdio.env.json
+      - name: WDIO run with Lambdatest integration Ios ${{ matrix.platform_version }}
+        run: |
+          LAMBDA_RUN=true LAMBDA_APP_ID=${{ inputs.ios_app_id }} DEVICE_TYPE=${{ matrix.device_type }} DEVICE_NAME="(^(?!.*\b(Pro|Tab|Mini|Huawei|iPad|Tablet)\b).+$)" PLATFORM_VERSION="${{ matrix.platform_version }}" SQUAD=digital-customer SPEC_PATTERN=wdio/e2e/digital-customer/**/*.feature npx wdio ./config/wdio.conf.js
+
+  run_android:
+    if: ${{ !cancelled() && inputs.type != 'ios'}}
+    needs: run_ios
+    continue-on-error: true
+    concurrency:
+      group: lambda_run
+      cancel-in-progress: false
+    runs-on: ubuntu-22-4core
+    strategy:
+      max-parallel: 1
+      matrix:
+        include:
+          - device_type: android
+            platform_version: 10
+          - device_type: android
+            platform_version: 11
+          - device_type: android
+            platform_version: 12
+          - device_type: android
+            platform_version: 13
+          - device_type: android
+            platform_version: 14
+    name: Run e2e test for digital-customer squad ${{ matrix.device_type }} ${{ matrix.platform_version }}
+    environment: ${{ inputs.environment }}
+    steps:
+      - name: Set up NodeJS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Dependencies
+        run: npm i
+      - name: Set runner timezone to GMT+7
+        uses: szenius/set-timezone@v1.2
+        with:
+          timezoneLinux: 'Asia/Jakarta'
+      - name: Set up wdio.env.json from secret
+        run: echo '${{ secrets.WDIO_ENV }}' > wdio.env.json
+      - name: WDIO run with Lambdatest integration Android ${{ matrix.platform_version }}
+        run: |
+          LAMBDA_RUN=true LAMBDA_APP_ID=${{ inputs.android_app_id }} DEVICE_TYPE=${{ matrix.device_type }} DEVICE_NAME="(^(?!.*\b(Pro|Tab|Mini|Huawei|iPad|Tablet)\b).+$)" PLATFORM_VERSION="${{ matrix.platform_version }}" SQUAD=digital-customer SPEC_PATTERN=wdio/e2e/digital-customer/**/*.feature npx wdio ./config/wdio.conf.js

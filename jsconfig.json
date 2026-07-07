@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@support/*": ["wdio/support/*"],
+      "@pom/*": ["wdio/pom/*"],
+      "@e2e/*": ["wdio/e2e/*"],
+      "@fixtures/*": ["wdio/fixtures/*"]
+    },
+    "types": ["node", "expect-webdriverio"]
+  }
+}

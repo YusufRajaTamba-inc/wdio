@@ -1,0 +1,67 @@
+name: Device Farm
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_id:
+        description: 'Please specify the app id.'
+        required: true
+        default: ''
+      squad:
+        description: 'Please input squad. Example: agency-square, repeat-order, etc'
+        type: choice
+        required: true
+        default: ''
+        options:
+          - agency-square
+          - repeat-order
+          - digital-customer
+          - agency-agenttools
+      device_type:
+        description: 'android or ios'
+        type: choice
+        required: true
+        default: 'android'
+        options:
+          - android
+          - ios
+      environment:
+        description: 'Please specify the environment SIT or UAT'
+        type: choice
+        required: true
+        default: 'SIT'
+        options:
+          - SIT
+          - UAT
+      spec:
+        description: 'Please specify the spec pattern'
+        required: true
+        default: ''
+
+jobs:
+  RunTest:
+    concurrency:
+      group: lambda_run
+      cancel-in-progress: false
+    if: ${{ !cancelled() }}
+    name: Run e2e test for ${{ inputs.squad }} squad
+    environment: ${{ inputs.environment }}
+    runs-on: device-farm
+    steps:
+      - name: Set up NodeJS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18.13.0'
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Depedencies
+        run: npm i
+      - name: Set runner timezone to GMT+7
+        uses: szenius/set-timezone@v1.2
+        with:
+          timezoneLinux: 'Asia/Jakarta'
+      - name: Set up wdio.env.json from secret
+        run: echo '${{ secrets.WDIO_ENV }}' > wdio.env.json
+      - name: WDIO run with Lambdatest integration
+        run: |
+          RUN_TYPE=DEVICE-FARM DEVICE_TYPE=${{ inputs.device_type }} SQUAD=${{ inputs.squad }} SPEC_PATTERN={{ inputs.spec }} APP=${{ inputs.app_id }} PARALLEL_MODE=all-devices npx wdio config/wdio.conf.js
